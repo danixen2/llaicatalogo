@@ -528,5 +528,22 @@
     "publishedAt": "2026-12-11",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1797352334912",
+    "name": "Ayumu Uehara (Naughty Relax) 392 Imagenes + 30 Animaciones",
+    "category": "nijigasaki",
+    "image": "https://iili.io/ouUpYib.jpg",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/9231107",
+    "sampleLink": "https://www.pixiv.net/en/artworks/152620594",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-11-28",
+    "price": 750,
+    "hasBoost": true
   }
 ]
