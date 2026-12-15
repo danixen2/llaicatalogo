@@ -498,5 +498,22 @@
     "publishedAt": "2026-10-10",
     "price": 750,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1797346249386",
+    "name": "Wakana Shiki (Intensive Training) 240 Imagenes + 35 Animaciones",
+    "category": "Liella",
+    "image": "",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "",
+    "sampleLink": "",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-12-11",
+    "price": 500,
+    "hasBoost": true
   }
 ]
