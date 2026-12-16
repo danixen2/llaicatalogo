@@ -630,5 +630,25 @@
     "publishedAt": "2026-11-01",
     "price": 450,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1797445809128",
+    "name": "Nishikino Maki (Fan Meeting) 365 Imagenes + 15 Animaciones",
+    "category": "muse",
+    "image": "https://iili.io/oAAHR4V.jpg",
+    "description": "",
+    "tags": [
+      "Nishikino Maki",
+      "Love Live!"
+    ],
+    "purchaseLink": "https://liveposting.booth.pm/items/9033306",
+    "sampleLink": "https://www.pixiv.net/en/artworks/151251797",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-10-24",
+    "price": 500,
+    "hasBoost": true
   }
 ]
