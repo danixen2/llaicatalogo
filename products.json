@@ -691,5 +691,22 @@
     "publishedAt": "2026-10-24",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1797616177892",
+    "name": "Hazuki Ren (After Class) 400 Imagenes + 30 Videos",
+    "category": "Liella",
+    "image": "https://iili.io/oRcgisn.jpg",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "",
+    "sampleLink": "",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-12-18",
+    "price": 750,
+    "hasBoost": true
   }
 ]
