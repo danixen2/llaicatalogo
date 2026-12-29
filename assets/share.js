@@ -23,13 +23,11 @@
     const headers = { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github+json' };
     async function get(u) {
       let r;
-      try { r = await fetch(u, { headers }); }
+      try { r = await fetch(u, { headers, cache: 'no-store' }); }
       catch (e) { throw new Error(`No pude conectar con GitHub al leer "${path}" (${e.message}). Revisá tu internet y probá de nuevo.`); }
       if (r.status === 404) throw new Error(`No encuentro "${path}" en tu repositorio. ¿Ya lo subiste a GitHub?`);
       if (!r.ok) throw new Error(`GitHub no me dejó leer "${path}" (error ${r.status}). Revisá que el token siga vigente.`);
-      const raw = await r.text();
-      try { return JSON.parse(raw); }
-      catch (e) { throw new Error(`GitHub devolvió algo inesperado al leer "${path}" (empieza con: ${raw.slice(0, 40).replace(/\s+/g, ' ')}).`); }
+      return r.text();
     }
     function decode(b64) {
       const bin = atob(b64.replace(/\s/g, ''));
@@ -37,12 +35,16 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder('utf-8').decode(bytes);
     }
-    const data = await get(url);
-    if (data && data.encoding === 'base64' && data.content) return decode(data.content);
-    // Archivos de más de 1 MB: GitHub no manda el contenido, así que lo pedimos como "blob".
-    if (data && data.sha) {
-      const blob = await get(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${data.sha}`);
+    const text = await get(url);
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { /* no es JSON: GitHub mandó el archivo tal cual */ }
+    if (data && !Array.isArray(data) && data.encoding === 'base64' && data.content) return decode(data.content);
+    if (data && !Array.isArray(data) && data.encoding && data.sha) {
+      // Archivos de más de 1 MB: GitHub no manda el contenido, así que lo pedimos como "blob".
+      const blob = JSON.parse(await get(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${data.sha}`));
       if (blob && blob.content) return decode(blob.content);
+    } else if (text) {
+      return text; // el archivo llegó directo (HTML, JS, CSS o JSON)
     }
     throw new Error(`No pude leer el contenido de "${path}".`);
   }
