@@ -16,14 +16,20 @@
     el.className = 'status ' + (type || 'info');
   }
 
-  // Lee un archivo tal como está GUARDADO en GitHub (rama configurada)
+  // Lee un archivo tal como está GUARDADO en GitHub (rama configurada), usando tu token.
+  // Si falla la red, el mensaje dice exactamente qué archivo no se pudo leer.
   async function fetchSavedFile(cfg, path) {
-    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`;
-    const res = await fetch(url, {
-      headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.raw+json' },
-      cache: 'no-store'
-    });
-    if (!res.ok) throw new Error(`No pude leer ${path} desde GitHub (${res.status}).`);
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.raw+json' }
+      });
+    } catch (e) {
+      throw new Error(`No pude conectar con GitHub al leer "${path}" (${e.message}). Revisá tu internet y probá de nuevo.`);
+    }
+    if (res.status === 404) throw new Error(`No encuentro "${path}" en tu repositorio. ¿Ya lo subiste a GitHub?`);
+    if (!res.ok) throw new Error(`GitHub no me dejó leer "${path}" (error ${res.status}). Revisá que el token siga vigente.`);
     return res.text();
   }
 
@@ -43,12 +49,10 @@
       const site = JSON.parse(siteText);
       const products = JSON.parse(productsText);
 
-      setShareStatus('Juntando las páginas y el código del sitio publicado…', 'info');
+      setShareStatus('Juntando las páginas y el código del sitio desde GitHub…', 'info');
       const sources = {};
       await Promise.all(OFFLINE_SOURCE_FILES.map(async name => {
-        const res = await fetch(name + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error(`No pude leer ${name} del sitio publicado (${res.status}). ¿Ya subiste todos los archivos a GitHub?`);
-        sources[name] = await res.text();
+        sources[name] = await fetchSavedFile(cfg, name);
       }));
 
       const html = buildOfflineHtml({ sources, site, products, generatedAt: new Date() });
