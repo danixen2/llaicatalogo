@@ -1,0 +1,115 @@
+// Pestaña "Compartir" del panel admin: genera UN solo .html con todo el catálogo,
+// usando los datos GUARDADOS en GitHub (no los cambios sin guardar).
+// Se engancha solo al panel: no hace falta tocar admin.html salvo agregar 2 líneas <script>.
+// Requiere assets/offline-builder.js cargado antes.
+(function () {
+  const CFG_KEY = 'catalogo_ia_gh_config_v2';
+
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function setShareStatus(msg, type) {
+    const el = document.getElementById('share-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'status ' + (type || 'info');
+  }
+
+  // Lee un archivo tal como está GUARDADO en GitHub (rama configurada)
+  async function fetchSavedFile(cfg, path) {
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`;
+    const res = await fetch(url, {
+      headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.raw+json' },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(`No pude leer ${path} desde GitHub (${res.status}).`);
+    return res.text();
+  }
+
+  async function buildAndDownload() {
+    const cfg = loadCfg();
+    const btn = document.getElementById('build-offline-btn');
+    if (!cfg || !cfg.token) { setShareStatus('Primero conectá el panel con tu token de GitHub.', 'error'); return; }
+    if (typeof buildOfflineHtml !== 'function') { setShareStatus('Falta cargar assets/offline-builder.js en admin.html.', 'error'); return; }
+
+    btn.disabled = true;
+    try {
+      setShareStatus('Leyendo tus datos guardados en GitHub…', 'info');
+      const [siteText, productsText] = await Promise.all([
+        fetchSavedFile(cfg, 'site.json'),
+        fetchSavedFile(cfg, 'products.json')
+      ]);
+      const site = JSON.parse(siteText);
+      const products = JSON.parse(productsText);
+
+      setShareStatus('Juntando las páginas y el código del sitio publicado…', 'info');
+      const sources = {};
+      await Promise.all(OFFLINE_SOURCE_FILES.map(async name => {
+        const res = await fetch(name + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`No pude leer ${name} del sitio publicado (${res.status}). ¿Ya subiste todos los archivos a GitHub?`);
+        sources[name] = await res.text();
+      }));
+
+      const html = buildOfflineHtml({ sources, site, products, generatedAt: new Date() });
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const fileName = `catalogo-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.html`;
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+
+      const mb = (blob.size / 1048576).toFixed(2);
+      setShareStatus(`✅ Listo: ${fileName} (${mb} MB, ${products.length} packs). Ya podés enviarlo.`, 'success');
+    } catch (e) {
+      setShareStatus('❌ ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function mount() {
+    const tabs = document.querySelector('#editor .tabs');
+    const editor = document.getElementById('editor');
+    if (!tabs || !editor || document.querySelector('[data-panel="share"]')) return;
+
+    const tabBtn = document.createElement('button');
+    tabBtn.className = 'btn-outline tab-btn';
+    tabBtn.dataset.tab = 'share';
+    tabBtn.textContent = '📦 Compartir';
+    tabs.appendChild(tabBtn);
+
+    const panel = document.createElement('div');
+    panel.className = 'tab-panel hidden';
+    panel.dataset.panel = 'share';
+    panel.innerHTML = `
+      <div class="field" style="background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px;">
+        <h2 style="margin-top:0;">Versión para compartir</h2>
+        <p>Genera <b>un solo archivo .html</b> con todo tu catálogo (packs, filtros, idiomas, carrito y recibo PDF) para enviarlo por Discord, WhatsApp, etc.</p>
+        <ul class="help" style="line-height:1.6;">
+          <li>Usa los datos <b>ya guardados en GitHub</b>. Si editaste algo, primero pulsá “Guardar”.</li>
+          <li>Es una <b>foto de hoy</b>: si cambiás packs, generalo y envialo de nuevo. El archivo muestra su fecha de versión.</li>
+          <li>Las <b>imágenes de los packs</b>, las fuentes y los botones (comprar, muestra, Discord) necesitan internet.</li>
+          <li>Tus seguidores lo abren con doble clic en su navegador.</li>
+        </ul>
+        <button class="btn-solid" id="build-offline-btn" type="button">Descargar página para compartir</button>
+        <div id="share-status" class="status info" style="margin-top:12px;">Listo para generar.</div>
+      </div>`;
+    editor.appendChild(panel);
+
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      tabBtn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      panel.classList.remove('hidden');
+    });
+    document.getElementById('build-offline-btn').addEventListener('click', buildAndDownload);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
