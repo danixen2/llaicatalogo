@@ -766,7 +766,11 @@
     "category": "Aqours",
     "image": "https://iili.io/9KB9HTYb.webp",
     "description": "",
-    "tags": [],
+    "tags": [
+      "Love Live!",
+      "Aqours",
+      "Matsuura Kanan"
+    ],
     "purchaseLink": "https://liveposting.booth.pm/items/8639783",
     "sampleLink": "https://www.pixiv.net/en/artworks/143408203",
     "name_en": "",
