@@ -759,5 +759,22 @@
     "publishedAt": "2026-04-17",
     "price": 700,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798511474160",
+    "name": "Matsuura Kanan (Love Story Pack) 710 Imagenes",
+    "category": "Aqours",
+    "image": "https://iili.io/9KB9HTYb.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/143408203",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-04-10",
+    "price": 1000,
+    "hasBoost": true
   }
 ]
