@@ -796,5 +796,22 @@
     "publishedAt": "2026-04-10",
     "price": 1000,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798560514682",
+    "name": "Ayase Alisa (Cat Lingerie) 400 Images",
+    "category": "muse",
+    "image": "https://iili.io/KY9pL1TW.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/142556249",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-03-20",
+    "price": 550,
+    "hasBoost": true
   }
 ]
