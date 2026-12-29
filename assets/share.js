@@ -27,7 +27,9 @@
       catch (e) { throw new Error(`No pude conectar con GitHub al leer "${path}" (${e.message}). Revisá tu internet y probá de nuevo.`); }
       if (r.status === 404) throw new Error(`No encuentro "${path}" en tu repositorio. ¿Ya lo subiste a GitHub?`);
       if (!r.ok) throw new Error(`GitHub no me dejó leer "${path}" (error ${r.status}). Revisá que el token siga vigente.`);
-      return r.json();
+      const raw = await r.text();
+      try { return JSON.parse(raw); }
+      catch (e) { throw new Error(`GitHub devolvió algo inesperado al leer "${path}" (empieza con: ${raw.slice(0, 40).replace(/\s+/g, ' ')}).`); }
     }
     function decode(b64) {
       const bin = atob(b64.replace(/\s/g, ''));
@@ -58,8 +60,10 @@
         fetchSavedFile(cfg, 'site.json'),
         fetchSavedFile(cfg, 'products.json')
       ]);
-      const site = JSON.parse(siteText);
-      const products = JSON.parse(productsText);
+      let site, products;
+      try { site = JSON.parse(siteText); } catch (e) { throw new Error('site.json guardado en GitHub no es un JSON válido: ' + e.message); }
+      try { products = JSON.parse(productsText); } catch (e) { throw new Error('products.json guardado en GitHub no es un JSON válido: ' + e.message); }
+      if (!Array.isArray(products)) throw new Error('products.json no tiene el formato esperado (lista de packs).');
 
       setShareStatus('Juntando las páginas y el código del sitio desde GitHub…', 'info');
       const sources = {};
