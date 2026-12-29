@@ -964,5 +964,22 @@
     "publishedAt": "2026-03-13",
     "price": 350,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798579144496",
+    "name": "Kurosawa Dia (Red Bikini) 300 Imagenes",
+    "category": "Aqours",
+    "image": "https://iili.io/UrQ9y1DX.jpg",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/142876536",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-03-28",
+    "price": 450,
+    "hasBoost": true
   }
 ]
