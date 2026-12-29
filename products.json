@@ -928,5 +928,22 @@
     "publishedAt": "2026-02-28",
     "price": 400,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798577101940",
+    "name": "Kasumi Nakasu (Yellow Swimsuit) 275 Imagenes",
+    "category": "nijigasaki",
+    "image": "https://iili.io/kPjxUhyN.jpg",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/142274121",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-03-13",
+    "price": 350,
+    "hasBoost": true
   }
 ]
