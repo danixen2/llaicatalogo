@@ -865,5 +865,22 @@
     "publishedAt": "2026-03-03",
     "price": 650,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798572660770",
+    "name": "Koizuki Hanayo - Birthday Pack 2026 (Pink Bikini) 214 Imagenes",
+    "category": "muse",
+    "image": "",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/141478880",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2026-02-21",
+    "price": 400,
+    "hasBoost": true
   }
 ]
