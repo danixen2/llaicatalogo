@@ -1089,5 +1089,22 @@
     "publishedAt": "2025-10-13",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798666637645",
+    "name": "Septiembre #3 Compilacion de pedidos",
+    "category": "Compilation",
+    "image": "https://iili.io/M4uow6p3.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "",
+    "name_en": "September #3 Request Compilation",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2025-12-09",
+    "price": 500,
+    "hasBoost": true
   }
 ]
