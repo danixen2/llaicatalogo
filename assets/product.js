@@ -23,7 +23,6 @@ async function init() {
 
   document.getElementById('brand-name').textContent = site.brandName || '';
   document.getElementById('footer-brand').textContent = '© ' + new Date().getFullYear() + ' ' + (site.brandName || '');
-  document.getElementById('nav-cart-link').href = 'carrito.html?lang=' + lang;
 
   const product = products.find(p => p.id === id);
   const content = document.getElementById('content');
