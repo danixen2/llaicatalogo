@@ -65,4 +65,5 @@ function updateCartBadge(lang) {
   const count = cartCount();
   if (count > 0) { badge.textContent = String(count); badge.classList.remove('hidden'); }
   else { badge.classList.add('hidden'); }
+  if (typeof refreshCartFab === 'function') refreshCartFab();
 }
