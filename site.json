@@ -57,9 +57,9 @@
   "contactLinks": [
     {
       "id": "email",
-      "label": "Email",
+      "label": "Booth",
       "icon": "",
-      "link": "mailto:tuemail@ejemplo.com"
+      "link": "https://liveposting.booth.pm/"
     },
     {
       "id": "c-1786828102636",
