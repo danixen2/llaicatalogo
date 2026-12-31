@@ -232,8 +232,22 @@ nav.topnav .search {
 }
 .card .cart-add-btn:hover { background: var(--purple-soft); }
 .card .cart-add-btn.added { background: var(--purple); color: #fff; border-color: var(--purple); }
+.card .cart-add-btn.in-cart { background: var(--pink-soft); color: var(--text); border-color: var(--pink); }
 
 .empty { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 50px 0; }
+
+/* ---------- Pagination ---------- */
+.pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin: 28px 0 8px; }
+.page-btn {
+  min-width: 38px; height: 38px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.86rem;
+  border-radius: 100px; cursor: pointer;
+}
+.page-btn:hover:not([disabled]):not(.active) { background: var(--purple-soft); border-color: var(--purple); }
+.page-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); cursor: default; }
+.page-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.page-gap { color: var(--text-muted); font-weight: 700; padding: 0 4px; }
+@media (max-width: 520px) { .page-arrow-text { display: none; } }
 
 /* ---------- Bottom info sections ---------- */
 .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 8px 0 44px; }
