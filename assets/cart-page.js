@@ -1,4 +1,7 @@
-let cartState = { site: null, products: [], lang: 'es' };
+let cartState = { site: null, products: [], lang: 'es', justAdded: null };
+
+const MAX_RECS = 15;          // máximo de packs recomendados
+const REC_LEAVE_DELAY = 1300; // ms que se ve "agregado" antes de que el pack se desvanezca
 
 function versionPrice(product, version) {
   const base = Number(product.price || 0);
@@ -14,6 +17,7 @@ async function init() {
     if (window.updateSiteChrome) updateSiteChrome(newLang);
     applyStaticText();
     renderCart();
+    renderRecs();
   });
 
   const [siteRes, prodRes] = await Promise.all([
@@ -29,6 +33,7 @@ async function init() {
   normalizeCart();
   applyStaticText();
   renderCart();
+  renderRecs();
 
   document.getElementById('download-pdf-btn').addEventListener('click', generateReceiptPdf);
 }
@@ -93,7 +98,7 @@ function renderCart() {
     `;
 
     return `
-      <div class="cart-item${isSelected ? '' : ' deselected'}">
+      <div class="cart-item${isSelected ? '' : ' deselected'}${cartState.justAdded === item.productId ? ' just-added' : ''}">
         <label class="select-toggle" title="${t('include_in_total', L)}">
           <input type="checkbox" ${isSelected ? 'checked' : ''} data-select-pid="${escapeAttr(item.productId)}" data-select-v="${escapeAttr(item.version)}">
         </label>
@@ -132,10 +137,149 @@ function renderCart() {
       removeFromCart(btn.dataset.removePid, btn.dataset.removeV);
       updateCartBadge();
       renderCart();
+      renderRecs();
     });
   });
 
   updateCartBadge();
+}
+
+// ---------- Packs que te podrían gustar ----------
+
+// Texto sin tildes ni mayúsculas, para comparar tags y títulos.
+function normText(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+// ¿El tag aparece como palabra dentro de alguno de los títulos del pack? (así se reconoce el nombre de la idol)
+function tagInTitle(tag, product) {
+  const tg = normText(tag);
+  if (tg.length < 2) return false;
+  const titles = normText([product.name, product.name_en, product.name_ja].filter(Boolean).join(' | '));
+  if (/^[a-z0-9 ]+$/.test(tg)) {
+    const esc = tg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z0-9])' + esc + '($|[^a-z0-9])').test(titles);
+  }
+  return titles.includes(tg); // japonés u otros alfabetos
+}
+
+// Orden: 1) idol/protagonista (tag que también está en el título), 2) otros tags en común, 3) mismo grupo idol.
+// Los packs que ya están en el carrito nunca se recomiendan. Con el carrito vacío no hay recomendaciones.
+function computeRecommendations(cartItems, products, max) {
+  const inCart = new Set(cartItems.map(it => it.productId));
+  const cartProducts = products.filter(p => inCart.has(p.id));
+  if (cartProducts.length === 0) return [];
+
+  const mainTags = new Set();   // idol / protagonista de lo que tiene en el carrito
+  const otherTags = new Set();
+  const cats = new Set();
+  cartProducts.forEach(p => {
+    if (p.category) cats.add(p.category);
+    (p.tags || []).forEach(tag => {
+      const k = normText(tag);
+      if (!k) return;
+      if (tagInTitle(tag, p)) mainTags.add(k); else otherTags.add(k);
+    });
+  });
+
+  const scored = [];
+  products.forEach(p => {
+    if (inCart.has(p.id)) return;
+    const own = new Set((p.tags || []).map(normText).filter(Boolean));
+    let main = 0, tags = 0;
+    own.forEach(k => {
+      // Si el nombre es protagonista en el carrito Y aparece en este pack (en su título o como tag), cuenta como idol.
+      if (mainTags.has(k)) main++;
+      else if (otherTags.has(k)) tags++;
+    });
+    // Nombre de idol del carrito presente en el título de este pack aunque no lo tenga como tag.
+    mainTags.forEach(k => { if (!own.has(k) && tagInTitle(k, p)) main++; });
+    const cat = p.category && cats.has(p.category) ? 1 : 0;
+    if (main + tags + cat === 0) return;
+    scored.push({ p, main, tags, cat, date: p.publishedAt ? new Date(p.publishedAt).getTime() : 0 });
+  });
+
+  scored.sort((a, b) => (b.main - a.main) || (b.tags - a.tags) || (b.cat - a.cat) || (b.date - a.date));
+  return scored.slice(0, max).map(s => s.p);
+}
+
+const recState = { pending: new Set(), shown: new Set() };
+
+function renderRecs() {
+  const box = document.getElementById('recs');
+  if (!box) return;
+  const L = cartState.lang;
+  const recs = computeRecommendations(getCart(), cartState.products, MAX_RECS);
+
+  if (recs.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; recState.shown = new Set(); return; }
+
+  const previouslyShown = recState.shown;
+  recState.shown = new Set(recs.map(p => p.id));
+
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <h2 class="recs-title">💜 ${escapeHtml(t('recs_title', L))}</h2>
+    <div class="recs-list">
+      ${recs.map(p => {
+        const name = localizedField(p, 'name', L);
+        return `
+        <div class="rec-item${previouslyShown.size && !previouslyShown.has(p.id) ? ' entering' : ''}" data-rec-id="${escapeAttr(p.id)}">
+          <a class="rec-link" href="producto.html?id=${encodeURIComponent(p.id)}&lang=${L}">
+            <img class="rec-thumb" src="${escapeHtml(p.image || '')}" alt="" loading="lazy">
+            <span class="rec-name">${escapeHtml(name)}</span>
+          </a>
+          <button type="button" class="rec-add" data-rec-add="${escapeAttr(p.id)}" title="${escapeAttr(t('add_to_cart', L))}" aria-label="${escapeAttr(t('add_to_cart', L))}">🛒</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  box.querySelectorAll('[data-rec-add]').forEach(btn => {
+    btn.addEventListener('click', () => addRecommended(btn));
+  });
+}
+
+function showToast(message) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function addRecommended(btn) {
+  const id = btn.dataset.recAdd;
+  const row = btn.closest('.rec-item');
+  if (!addToCart(id, 'base')) return;            // ya estaba: no se repite
+
+  btn.disabled = true;
+  btn.textContent = '✓';
+  row.classList.add('added');
+  showToast(t('toast_pack_added', cartState.lang));
+
+  // El pack aparece resaltado en el carrito y el contador "salta".
+  cartState.justAdded = id;
+  renderCart();
+  setTimeout(() => { if (cartState.justAdded === id) cartState.justAdded = null; }, 1800);
+  const badge = document.getElementById('cart-badge');
+  if (badge) { badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump'); }
+
+  // Unos segundos después se desvanece de las recomendaciones y entra otro.
+  recState.pending.add(id);
+  setTimeout(() => {
+    row.classList.add('leaving');
+    setTimeout(() => {
+      recState.pending.delete(id);
+      if (recState.pending.size === 0) renderRecs(); // si hay otros en proceso, se actualiza cuando terminen
+    }, 450);
+  }, REC_LEAVE_DELAY);
 }
 
 function escapeHtml(str) {
