@@ -4,7 +4,14 @@ function getCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    // Un mismo pack no puede estar dos veces: si un carrito viejo ya lo tenía repetido, nos quedamos con el primero.
+    const seen = new Set();
+    return parsed.filter(it => {
+      if (!it || seen.has(it.productId)) return false;
+      seen.add(it.productId);
+      return true;
+    });
   } catch (e) { return []; }
 }
 
@@ -12,15 +19,19 @@ function saveCart(items) {
   try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { /* almacenamiento no disponible */ }
 }
 
+function isInCart(productId) {
+  return getCart().some(it => it.productId === productId);
+}
+
 // version: 'base' | 'boost'
+// Un pack solo puede estar una vez en el carrito (sea Base o Boost).
+// Devuelve true si lo agregó, false si ya estaba.
 function addToCart(productId, version) {
   const items = getCart();
-  const exists = items.some(it => it.productId === productId && it.version === version);
-  if (!exists) {
-    items.push({ productId, version: version || 'base', selected: true });
-    saveCart(items);
-  }
-  return items;
+  if (items.some(it => it.productId === productId)) return false;
+  items.push({ productId, version: version || 'base', selected: true });
+  saveCart(items);
+  return true;
 }
 
 function removeFromCart(productId, version) {
