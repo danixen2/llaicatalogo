@@ -125,6 +125,7 @@ nav.topnav .search {
 }
 #site-nav nav.topnav .nav-link { padding: 9px 10px; }
 #site-nav nav.topnav { gap: 4px; }
+nav.topnav .nav-ico { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--purple-soft); }
 
 .nav-search { position: relative; margin-left: auto; flex: 0 1 190px; min-width: 130px; }
 nav.topnav .nav-search .search { margin-left: 0; width: 100%; min-width: 0; }
