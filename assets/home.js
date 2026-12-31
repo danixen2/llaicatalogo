@@ -46,6 +46,13 @@ async function init() {
     renderGrid();
   });
 
+  // Botón "Filtros" (solo se ve en el celular): abre y cierra el panel.
+  const filtersToggle = document.getElementById('filters-toggle');
+  filtersToggle.addEventListener('click', () => {
+    const open = document.getElementById('filters').classList.toggle('open');
+    filtersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
   document.getElementById('price-apply-btn').addEventListener('click', () => {
     const min = document.getElementById('price-min').value;
     const max = document.getElementById('price-max').value;
@@ -53,6 +60,7 @@ async function init() {
     state.priceMax = max !== '' ? Number(max) : null;
     state.page = 1;
     renderGrid();
+    closeFiltersOnPhone();
   });
 
   document.getElementById('price-clear-btn').addEventListener('click', () => {
@@ -73,8 +81,25 @@ function renderAll() {
   renderGrid();
 }
 
+// En el celular el panel de filtros se pliega después de elegir uno, para volver a ver los packs.
+function closeFiltersOnPhone() {
+  if (!window.matchMedia || !window.matchMedia('(max-width: 860px)').matches) return;
+  const box = document.getElementById('filters');
+  box.classList.remove('open');
+  document.getElementById('filters-toggle').setAttribute('aria-expanded', 'false');
+}
+
+function updateFiltersBadge() {
+  const n = (state.activeCat !== 'all' ? 1 : 0) + (state.activeTag ? 1 : 0)
+    + (state.priceMin !== null ? 1 : 0) + (state.priceMax !== null ? 1 : 0);
+  const el = document.getElementById('filters-count');
+  el.textContent = String(n);
+  el.classList.toggle('hidden', n === 0);
+}
+
 function applyStaticText() {
   const L = state.lang;
+  document.getElementById('filters-toggle-label').textContent = t('filters_btn', L);
   document.getElementById('categorias-title').textContent = '🎤 ' + t('categorias_title', L);
   document.getElementById('tags-title').textContent = '🏷️ ' + t('tags_title', L);
   document.getElementById('ver-todos-tags').textContent = t('ver_todos_tags', L);
@@ -168,6 +193,7 @@ function renderCategories() {
       btn.classList.add('active');
       state.page = 1;
       renderGrid();
+      closeFiltersOnPhone();
     });
   });
 }
@@ -190,6 +216,7 @@ function renderTagCloud() {
       renderTagCloud();
       state.page = 1;
       renderGrid();
+      closeFiltersOnPhone();
     });
   });
 }
@@ -207,6 +234,7 @@ function sortProducts(list, mode) {
 }
 
 function renderGrid() {
+  updateFiltersBadge();
   const grid = document.getElementById('grid-content');
   let visible = state.products;
 
