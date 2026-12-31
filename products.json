@@ -1355,5 +1355,22 @@
     "publishedAt": "2026-02-02",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798742968314",
+    "name": "Octubre #4 Compilaciones de Pedidos",
+    "category": "Compilation",
+    "image": "https://iili.io/nvyEtcGr.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "",
+    "sampleLink": "",
+    "name_en": "October #4 Request Compilation",
+    "description_en": "",
+    "name_ja": "10月 #4 リクエストまとめ",
+    "description_ja": "",
+    "publishedAt": "2026-02-14",
+    "price": 500,
+    "hasBoost": true
   }
 ]
