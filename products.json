@@ -1167,5 +1167,22 @@
     "publishedAt": "2025-12-10",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798684414695",
+    "name": "September #5 Compilaciones de Pedidos",
+    "category": "Compilation",
+    "image": "https://iili.io/MKUQTWtv.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "",
+    "name_en": "September #5 Request Compilation",
+    "description_en": "",
+    "name_ja": "9月 #5 リクエストまとめ",
+    "description_ja": "",
+    "publishedAt": "2026-01-03",
+    "price": 500,
+    "hasBoost": true
   }
 ]
