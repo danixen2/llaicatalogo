@@ -30,6 +30,8 @@ body {
 
 a { color: inherit; }
 
+.hidden { display: none !important; }
+
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
 h1, h2, h3 { font-family: 'Baloo 2', 'Nunito', sans-serif; }
@@ -113,6 +115,33 @@ nav.topnav .search {
   margin-left: auto; border: 1px solid var(--line); border-radius: 100px; padding: 8px 14px;
   font-size: 0.85rem; min-width: 180px; background: var(--bg-a);
 }
+
+/* Barra compartida (nav.js): siempre visible, y pegada arriba al hacer scroll en pantallas grandes */
+#site-nav nav.topnav { max-width: 1180px; width: calc(100% - 48px); margin: 14px auto 0; }
+#site-nav.nav-overlap nav.topnav { margin-top: -22px; }
+@media (min-width: 861px) {
+  #site-nav { position: sticky; top: 8px; z-index: 20; pointer-events: none; }
+  #site-nav nav.topnav { pointer-events: auto; }
+}
+#site-nav nav.topnav .nav-link { padding: 9px 10px; }
+#site-nav nav.topnav { gap: 4px; }
+
+.nav-search { position: relative; margin-left: auto; flex: 0 1 190px; min-width: 130px; }
+nav.topnav .nav-search .search { margin-left: 0; width: 100%; min-width: 0; }
+#site-nav nav.topnav .lang-switch { margin-left: 4px; }
+
+.search-results {
+  position: absolute; top: calc(100% + 8px); right: 0; width: min(360px, 90vw);
+  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow);
+  border: 1px solid var(--line); padding: 6px; z-index: 30; max-height: 70vh; overflow-y: auto;
+}
+.sr-item { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; text-decoration: none; color: var(--text); }
+.sr-item:hover, .sr-item.active { background: var(--purple-soft); }
+.sr-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--purple-soft); flex-shrink: 0; }
+.sr-title { font-weight: 700; font-size: 0.88rem; line-height: 1.25; }
+.sr-empty { padding: 14px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+.sr-all { display: block; text-align: center; padding: 9px; font-size: 0.8rem; font-weight: 700; color: var(--purple-dark); text-decoration: none; border-top: 1px solid var(--line); margin-top: 4px; }
+.sr-all:hover { text-decoration: underline; }
 
 .lang-switch { display: flex; gap: 4px; margin-left: 10px; }
 
@@ -263,6 +292,17 @@ nav.topnav .search {
 footer.site-footer { background: var(--purple); color: #fff; padding: 16px 0; font-size: 0.82rem; text-align: center; }
 footer.site-footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 footer.site-footer a { text-decoration: none; opacity: 0.9; margin-left: 10px; }
+
+/* Contacto y redes en el pie (nav.js) */
+footer.site-footer .footer-contact { text-align: left; }
+.footer-contact-title { margin: 0 0 6px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.9rem; }
+.footer-contact-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px; }
+footer.site-footer .footer-contact-list a { display: flex; align-items: center; gap: 8px; margin: 0; opacity: 0.95; color: #fff; font-size: 0.8rem; }
+footer.site-footer .footer-contact-list a:hover { opacity: 1; text-decoration: underline; }
+.footer-contact-list img, .footer-contact-list .fc-fallback { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.footer-contact-list .fc-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; background: rgba(255,255,255,0.18); }
+.footer-contact-list .fc-label { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) { footer.site-footer .footer-contact { width: 100%; } }
 
 /* ---------- Product detail page ---------- */
 .product-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding: 34px 0 60px; }
