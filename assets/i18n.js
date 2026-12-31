@@ -33,6 +33,8 @@ const I18N = {
     cart_total: 'Total', remove_item: 'Quitar', download_pdf_btn: '📄 Descargar PDF',
     keep_browsing: 'Seguir viendo el catálogo', include_in_total: 'Incluir en el total',
     already_in_cart: 'Este pack ya está en tu carrito',
+    nav_store: 'Tienda', nav_patreon: 'Patreon', nav_discord: 'Discord',
+    footer_contact_title: 'Contacto y Redes', search_see_all: 'Ver todos los resultados',
     page_prev: 'Anterior', page_next: 'Siguiente', pagination_label: 'Páginas del catálogo', page_word: 'Página',
   },
   en: {
@@ -69,6 +71,8 @@ const I18N = {
     cart_total: 'Total', remove_item: 'Remove', download_pdf_btn: '📄 Download PDF',
     keep_browsing: 'Keep browsing the catalog', include_in_total: 'Include in total',
     already_in_cart: 'This pack is already in your cart',
+    nav_store: 'Store', nav_patreon: 'Patreon', nav_discord: 'Discord',
+    footer_contact_title: 'Contact & Socials', search_see_all: 'See all results',
     page_prev: 'Previous', page_next: 'Next', pagination_label: 'Catalog pages', page_word: 'Page',
   },
   ja: {
@@ -105,6 +109,8 @@ const I18N = {
     cart_total: '合計', remove_item: '削除', download_pdf_btn: '📄 PDFをダウンロード',
     keep_browsing: 'カタログを見続ける', include_in_total: '合計に含める',
     already_in_cart: 'このパックはすでにカートに入っています',
+    nav_store: 'ストア', nav_patreon: 'Patreon', nav_discord: 'Discord',
+    footer_contact_title: '連絡先・SNS', search_see_all: 'すべての結果を見る',
     page_prev: '前へ', page_next: '次へ', pagination_label: 'カタログのページ', page_word: 'ページ',
   },
 };
