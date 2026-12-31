@@ -11,6 +11,7 @@ async function init() {
 
   renderLangSwitcher('lang-switch', cartState.lang, (newLang) => {
     cartState.lang = newLang;
+    if (window.updateSiteChrome) updateSiteChrome(newLang);
     applyStaticText();
     renderCart();
   });
