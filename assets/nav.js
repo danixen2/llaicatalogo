@@ -2,6 +2,9 @@
 // Cada página solo necesita un <div id="site-nav"></div> y un <footer class="site-footer">.
 // Requiere assets/i18n.js (usa getLang, t y localizedField).
 (function () {
+  // Barra en el celular: 'menu' = botón ☰ que despliega el resto | 'scroll' = fila de botones que se desliza hacia el costado.
+  const NAV_MOBILE_MODE = 'menu';
+
   const S = {
     site: null, sitePromise: null,
     products: null, productsPromise: null,
@@ -40,12 +43,16 @@
   function navHtml() {
     return `
       <nav class="topnav wrap">
+        <button type="button" class="nav-burger" id="nav-burger" aria-expanded="false" aria-controls="nav-menu">☰</button>
         <a class="nav-link" id="nav-home" href="index.html"></a>
-        <a class="nav-link hidden" id="nav-store" target="_blank" rel="noopener"></a>
-        <a class="nav-link hidden" id="nav-patreon" target="_blank" rel="noopener"></a>
-        <a class="nav-link hidden" id="nav-samples" target="_blank" rel="noopener"></a>
-        <a class="nav-link hidden" id="nav-discord" target="_blank" rel="noopener"></a>
-        <a class="nav-link" id="nav-contact" href="contacto.html"></a>
+        <div class="nav-menu" id="nav-menu">
+          <a class="nav-link hidden" id="nav-store" target="_blank" rel="noopener"></a>
+          <a class="nav-link hidden" id="nav-patreon" target="_blank" rel="noopener"></a>
+          <a class="nav-link hidden" id="nav-samples" target="_blank" rel="noopener"></a>
+          <a class="nav-link hidden" id="nav-discord" target="_blank" rel="noopener"></a>
+          <a class="nav-link" id="nav-contact" href="contacto.html"></a>
+          <div class="lang-switch" id="lang-switch"></div>
+        </div>
         <a class="nav-link cart-nav-btn" id="nav-cart" href="carrito.html">
           <span id="nav-cart-label"></span>
           <span class="cart-badge hidden" id="cart-badge">0</span>
@@ -54,7 +61,6 @@
           <input class="search" id="search" type="text" autocomplete="off" spellcheck="false">
           <div class="search-results hidden" id="search-results" role="listbox"></div>
         </div>
-        <div class="lang-switch" id="lang-switch"></div>
       </nav>`;
   }
 
@@ -75,6 +81,13 @@
     if (!host) return '';
     const hit = ((S.site && S.site.contactLinks) || []).find(c => c && c.icon && baseHost(c.link) === host);
     return hit ? hit.icon : '';
+  }
+
+  // Enlace "emoji + texto" (un solo texto, igual que siempre en PC). En el celular la barra compacta muestra solo el emoji.
+  function setSimple(el, emoji, label) {
+    el.textContent = emoji + ' ' + label;
+    el.dataset.emoji = emoji;
+    el.setAttribute('aria-label', label);
   }
 
   function setLink(id, href, emoji, label) {
@@ -106,17 +119,21 @@
 
     const home = document.getElementById('nav-home');
     if (!home) return;
-    home.textContent = '🏠 ' + t('nav_home', L);
+    setSimple(home, '🏠', t('nav_home', L));
     home.href = 'index.html' + q;
     setLink('nav-store', site.storeLink, '🛍️', t('nav_store', L));
     setLink('nav-patreon', site.patreonLink, '🎗️', t('nav_patreon', L));
     setLink('nav-samples', site.freeSamplesLink, '🌟', t('nav_samples', L));
     setLink('nav-discord', site.discordLink || site.receiptDiscordLink, '💬', t('nav_discord', L));
     const contact = document.getElementById('nav-contact');
-    contact.textContent = '✉️ ' + t('nav_contact', L);
+    setSimple(contact, '✉️', t('nav_contact', L));
     contact.href = 'contacto.html' + q;
     document.getElementById('nav-cart').href = 'carrito.html' + q;
-    document.getElementById('nav-cart-label').textContent = '🛒 ' + t('nav_cart', L);
+    const cartLabel = document.getElementById('nav-cart-label');
+    cartLabel.textContent = '🛒 ' + t('nav_cart', L);
+    document.getElementById('nav-cart').setAttribute('aria-label', t('nav_cart', L));
+    const fab = document.getElementById('cart-fab');
+    if (fab) { fab.href = 'carrito.html' + q; fab.setAttribute('aria-label', t('nav_cart', L)); }
     document.getElementById('search').placeholder = t('search_placeholder', L);
 
     // Marca la sección actual según lo que haya en la página.
@@ -126,6 +143,7 @@
 
     renderFooterContact();
     if (typeof updateCartBadge === 'function') updateCartBadge(L);
+    refreshCartFab();
   }
 
   // ---------- Buscador con resultados desplegables (solo fuera del inicio) ----------
@@ -246,6 +264,42 @@
       </ul>`;
   }
 
+  // ---------- Menú ☰ (celular) ----------
+
+  function setupBurger(holder) {
+    const nav = holder.querySelector('nav.topnav');
+    const burger = document.getElementById('nav-burger');
+    if (!burger) return;
+    const close = () => { nav.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); };
+    burger.addEventListener('click', () => {
+      const open = nav.classList.toggle('menu-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    // Se cierra al elegir un enlace, al tocar afuera o con Escape (no al cambiar de idioma).
+    nav.querySelectorAll('.nav-menu a').forEach(a => a.addEventListener('click', close));
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  }
+
+  // ---------- Botón flotante del carrito (solo celular; CSS lo oculta en PC) ----------
+
+  function refreshCartFab() {
+    const showHere = !!document.getElementById('grid-content') || !!document.getElementById('related-wrap');
+    let fab = document.getElementById('cart-fab');
+    if (!fab) {
+      fab = document.createElement('a');
+      fab.id = 'cart-fab';
+      fab.className = 'cart-fab hidden';
+      fab.innerHTML = '<span aria-hidden="true">🛒</span><span class="cart-fab-count" id="cart-fab-count">0</span>';
+      document.body.appendChild(fab);
+    }
+    fab.href = 'carrito.html?lang=' + S.lang;
+    const n = typeof cartCount === 'function' ? cartCount() : 0;
+    document.getElementById('cart-fab-count').textContent = String(n);
+    fab.classList.toggle('hidden', !(showHere && n > 0));
+  }
+  window.refreshCartFab = refreshCartFab;
+
   // ---------- Montaje ----------
 
   function mount() {
@@ -253,8 +307,10 @@
     if (!holder || holder.querySelector('nav.topnav')) return;
 
     S.isHome = !!document.getElementById('grid-content');
+    holder.dataset.mobile = NAV_MOBILE_MODE;
     holder.innerHTML = navHtml();
     S.lang = getLang();
+    setupBurger(holder);
     applyLang(S.lang);          // textos ya (los enlaces opcionales aparecen cuando llegue site.json)
     setupSearch();
     loadSite().then(() => applyLang(S.lang));
