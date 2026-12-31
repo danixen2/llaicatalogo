@@ -13,7 +13,7 @@ const OFFLINE_PAGES = {
 const OFFLINE_SOURCE_FILES = [
   'index.html', 'producto.html', 'carrito.html', 'tags.html', 'contacto.html',
   'assets/style.css',
-  'assets/i18n.js', 'assets/rte.js', 'assets/cart.js',
+  'assets/i18n.js', 'assets/rte.js', 'assets/cart.js', 'assets/nav.js',
   'assets/home.js', 'assets/product.js', 'assets/tags.js', 'assets/contact.js', 'assets/cart-page.js',
   'assets/vendor/jspdf.umd.min.js', 'assets/vendor/notosansjp-subset.js',
 ];
@@ -110,6 +110,7 @@ function offlineRuntimeStart(META) {
     var title = tpl.getAttribute('data-title');
     if (title) document.title = title;
     try { window.scrollTo(0, 0); } catch (e) {}
+    if (window.mountSiteChrome) window.mountSiteChrome();
     addStamp();
     try { PAGES[r.page](); } catch (e) { console.error(e); }
   }
@@ -219,6 +220,7 @@ function buildOfflineHtml(opts) {
   parts.push('<script>' + offlineEscapeScript(offlineAdaptScript(sources['assets/i18n.js'])) + '</script>');
   parts.push('<script>' + offlineEscapeScript(offlineAdaptScript(sources['assets/rte.js'])) + '</script>');
   parts.push('<script>' + offlineEscapeScript(offlineAdaptScript(sources['assets/cart.js'])) + '</script>');
+  parts.push('<script>' + offlineEscapeScript(offlineAdaptScript(sources['assets/nav.js'])) + '</script>');
   parts.push('<script>window.__PAGES = {\n' + offlineEscapeScript(pageFunctions) + '\n};</script>');
   parts.push('<script>(' + offlineRuntimeStart.toString() + ')(' + offlineSafeJson({ generatedAt: generatedAt }) + ');</script>');
   parts.push('</body>');
