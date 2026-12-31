@@ -387,7 +387,7 @@ footer.site-footer .footer-contact-list a:hover { opacity: 1; text-decoration: u
 #site-nav nav.topnav .nav-menu > .nav-link { order: 2; }
 #site-nav nav.topnav > #nav-cart { order: 3; }
 #site-nav nav.topnav > .nav-search { order: 4; }
-#site-nav nav.topnav .nav-menu > .lang-switch { order: 5; }
+#site-nav nav.topnav > .lang-switch { order: 5; }
 
 /* ---------- Packs que te podrían gustar (carrito) ---------- */
 .cart-main { min-width: 0; }
@@ -459,14 +459,20 @@ footer.site-footer .footer-contact-list a:hover { opacity: 1; text-decoration: u
   .sr-item { padding: 9px 8px; }
   .sr-thumb { width: 48px; height: 48px; }
 
+  /* Idiomas: siempre visibles en una filita propia, también con el menú ☰ cerrado */
+  #site-nav nav.topnav > .lang-switch {
+    order: 9; flex: 0 0 100%; margin: 2px 0 0; padding-top: 8px; border-top: 1px solid var(--line);
+    justify-content: center; gap: 8px;
+  }
+  #site-nav nav.topnav > .lang-switch .lang-btn { padding: 6px 16px; font-size: 0.85rem; }
+
   /* Modo "menu": el resto de los botones y los idiomas salen al tocar ☰ */
   #site-nav[data-mobile="menu"] .nav-menu { display: none; }
   #site-nav[data-mobile="menu"] .topnav.menu-open .nav-menu {
     display: flex; flex-direction: column; flex: 0 0 100%; order: 10; gap: 2px;
-    margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line);
+    margin-top: 4px; padding-top: 4px;
   }
   #site-nav[data-mobile="menu"] .nav-menu .nav-link { padding: 12px 14px; font-size: 0.95rem; border-radius: 12px; }
-  #site-nav[data-mobile="menu"] .nav-menu .lang-switch { margin: 8px 0 2px 0; }
 
   /* Modo "scroll": una segunda fila de botones que se desliza hacia el costado */
   #site-nav[data-mobile="scroll"] .nav-burger { display: none; }
@@ -476,7 +482,6 @@ footer.site-footer .footer-contact-list a:hover { opacity: 1; text-decoration: u
   }
   #site-nav[data-mobile="scroll"] .nav-menu::-webkit-scrollbar { display: none; }
   #site-nav[data-mobile="scroll"] .nav-menu .nav-link { white-space: nowrap; flex-shrink: 0; }
-  #site-nav[data-mobile="scroll"] .nav-menu .lang-switch { flex-shrink: 0; margin-left: 6px; }
 
   /* ----- Inicio: filtros plegables ----- */
   .layout { padding: 14px 0 16px; gap: 14px; }
