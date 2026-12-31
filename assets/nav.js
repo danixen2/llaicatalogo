@@ -51,8 +51,8 @@
           <a class="nav-link hidden" id="nav-samples" target="_blank" rel="noopener"></a>
           <a class="nav-link hidden" id="nav-discord" target="_blank" rel="noopener"></a>
           <a class="nav-link" id="nav-contact" href="contacto.html"></a>
-          <div class="lang-switch" id="lang-switch"></div>
         </div>
+        <div class="lang-switch" id="lang-switch"></div>
         <a class="nav-link cart-nav-btn" id="nav-cart" href="carrito.html">
           <span id="nav-cart-label"></span>
           <span class="cart-badge hidden" id="cart-badge">0</span>
