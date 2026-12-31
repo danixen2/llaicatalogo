@@ -1,7 +1,10 @@
 const state = {
   site: null, products: [], activeCat: 'all', activeTag: null,
   query: '', lang: 'es', sort: 'newest', priceMin: null, priceMax: null,
+  page: 1,
 };
+
+const PAGE_SIZE = 30; // packs por página
 
 async function init() {
   state.lang = getLang();
@@ -25,11 +28,13 @@ async function init() {
 
   document.getElementById('search').addEventListener('input', (e) => {
     state.query = e.target.value.toLowerCase().trim();
+    state.page = 1;
     renderGrid();
   });
 
   document.getElementById('sort-select').addEventListener('change', (e) => {
     state.sort = e.target.value;
+    state.page = 1;
     renderGrid();
   });
 
@@ -38,6 +43,7 @@ async function init() {
     const max = document.getElementById('price-max').value;
     state.priceMin = min !== '' ? Number(min) : null;
     state.priceMax = max !== '' ? Number(max) : null;
+    state.page = 1;
     renderGrid();
   });
 
@@ -46,6 +52,7 @@ async function init() {
     state.priceMax = null;
     document.getElementById('price-min').value = '';
     document.getElementById('price-max').value = '';
+    state.page = 1;
     renderGrid();
   });
 }
@@ -128,6 +135,12 @@ function applySiteSettings() {
   if (s.freeSamplesLink) {
     document.getElementById('samples-btn').href = s.freeSamplesLink;
     document.getElementById('nav-samples').href = s.freeSamplesLink;
+    // Las muestras viven en un sitio externo: se abren en otra pestaña para no sacar al visitante del catálogo.
+    ['samples-btn', 'nav-samples'].forEach(id => {
+      const a = document.getElementById(id);
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
   }
 
   const pedidosBtn = document.getElementById('pedidos-btn');
@@ -157,6 +170,7 @@ function renderCategories() {
       state.activeCat = btn.dataset.cat;
       list.querySelectorAll('button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      state.page = 1;
       renderGrid();
     });
   });
@@ -178,6 +192,7 @@ function renderTagCloud() {
     btn.addEventListener('click', () => {
       state.activeTag = state.activeTag === btn.dataset.tag ? null : btn.dataset.tag;
       renderTagCloud();
+      state.page = 1;
       renderGrid();
     });
   });
@@ -214,8 +229,15 @@ function renderGrid() {
 
   if (visible.length === 0) {
     grid.innerHTML = `<p class="empty">${t('empty_msg', state.lang)}</p>`;
+    renderPagination(0);
     return;
   }
+
+  // Páginas: los filtros y el orden ya se aplicaron a TODOS los packs; acá solo se corta la lista.
+  const totalPages = Math.ceil(visible.length / PAGE_SIZE);
+  if (state.page > totalPages) state.page = totalPages;
+  if (state.page < 1) state.page = 1;
+  visible = visible.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
 
   const catMap = {};
   (state.site.categories || []).forEach(c => catMap[c.id] = c.label);
@@ -245,14 +267,63 @@ function renderGrid() {
 
   grid.querySelectorAll('[data-add-id]').forEach(btn => {
     btn.addEventListener('click', () => {
-      addToCart(btn.dataset.addId, 'base');
+      const added = addToCart(btn.dataset.addId, 'base');
       updateCartBadge();
-      btn.textContent = '✓ ' + t('added_to_cart', state.lang);
-      btn.classList.add('added');
-      setTimeout(() => {
+      clearTimeout(btn._resetTimer);
+      btn.classList.remove('added', 'in-cart');
+      if (added) {
+        btn.textContent = '✓ ' + t('added_to_cart', state.lang);
+        btn.classList.add('added');
+      } else {
+        btn.textContent = 'ℹ️ ' + t('already_in_cart', state.lang);
+        btn.classList.add('in-cart');
+      }
+      btn._resetTimer = setTimeout(() => {
         btn.textContent = '🛒 ' + t('add_to_cart', state.lang);
-        btn.classList.remove('added');
-      }, 1400);
+        btn.classList.remove('added', 'in-cart');
+      }, added ? 1400 : 2200);
+    });
+  });
+
+  renderPagination(totalPages);
+}
+
+// Números de página con "…" cuando son muchas: 1 … 4 5 [6] 7 8 … 20
+function pageList(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  if (current <= 3) { pages.add(2); pages.add(3); pages.add(4); }
+  if (current >= total - 2) { pages.add(total - 1); pages.add(total - 2); pages.add(total - 3); }
+  const sorted = [...pages].filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) out.push('…');
+    out.push(p);
+  });
+  return out;
+}
+
+function renderPagination(totalPages) {
+  const nav = document.getElementById('pagination');
+  if (!nav) return;
+  if (totalPages <= 1) { nav.innerHTML = ''; return; }
+  const L = state.lang;
+  const cur = state.page;
+
+  let html = `<button type="button" class="page-btn page-arrow" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''} aria-label="${t('page_prev', L)}">‹ <span class="page-arrow-text">${t('page_prev', L)}</span></button>`;
+  pageList(cur, totalPages).forEach(p => {
+    if (p === '…') html += '<span class="page-gap">…</span>';
+    else html += `<button type="button" class="page-btn ${p === cur ? 'active' : ''}" data-page="${p}" aria-label="${t('page_word', L)} ${p}" ${p === cur ? 'aria-current="page"' : ''}>${p}</button>`;
+  });
+  html += `<button type="button" class="page-btn page-arrow" data-page="${cur + 1}" ${cur === totalPages ? 'disabled' : ''} aria-label="${t('page_next', L)}"><span class="page-arrow-text">${t('page_next', L)}</span> ›</button>`;
+
+  nav.setAttribute('aria-label', t('pagination_label', L));
+  nav.innerHTML = html;
+  nav.querySelectorAll('.page-btn:not([disabled])').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.page = Number(btn.dataset.page);
+      renderGrid();
+      document.getElementById('grid-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 }
