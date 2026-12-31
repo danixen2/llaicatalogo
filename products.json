@@ -1222,5 +1222,22 @@
     "publishedAt": "2026-01-03",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798686077758",
+    "name": "Octubre #1 Compilaciones de Pedidos",
+    "category": "Compilation",
+    "image": "https://iili.io/rhuARMvQ.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "",
+    "name_en": "October #1 Request Compilation",
+    "description_en": "",
+    "name_ja": "10月 #1 リクエストまとめ",
+    "description_ja": "",
+    "publishedAt": "2026-01-13",
+    "price": 400,
+    "hasBoost": true
   }
 ]
