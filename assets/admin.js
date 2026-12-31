@@ -213,14 +213,28 @@ function populateCategorySelect() {
 
 // ---------- Contact links ----------
 
+function moveContact(from, to) {
+  const list = site.contactLinks;
+  if (to < 0 || to >= list.length || from === to) return;
+  const [item] = list.splice(from, 1);
+  list.splice(to, 0, item);
+  renderContactRows();
+}
+
 function renderContactRows() {
   site.contactLinks = site.contactLinks || [];
   const wrap = document.getElementById('contact-rows');
+  const last = site.contactLinks.length - 1;
   wrap.innerHTML = site.contactLinks.map((c, i) => `
-    <div class="cat-editor-row" style="grid-template-columns: 1fr 1fr 1fr 40px;">
+    <div class="cat-editor-row contact-row" data-row="${i}" style="grid-template-columns: 26px 1fr 1fr 1fr 62px 40px; align-items:center;">
+      <span class="drag-handle" data-handle="${i}" title="Arrastrá para mover" style="cursor:grab; text-align:center; color:var(--text-muted); font-size:1.2rem; user-select:none;">⠿</span>
       <input data-i="${i}" data-f="label" value="${escapeAttr(c.label)}" placeholder="Ej: Discord">
       <input data-i="${i}" data-f="icon" value="${escapeAttr(c.icon)}" placeholder="URL ícono circular">
       <input data-i="${i}" data-f="link" value="${escapeAttr(c.link)}" placeholder="https://...">
+      <span style="display:flex; gap:4px;">
+        <button class="btn-outline" type="button" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Subir" style="padding:6px 9px;">▲</button>
+        <button class="btn-outline" type="button" data-down="${i}" ${i === last ? 'disabled' : ''} title="Bajar" style="padding:6px 9px;">▼</button>
+      </span>
       <button class="btn-danger" data-del="${i}" type="button">✕</button>
     </div>
   `).join('');
@@ -235,6 +249,44 @@ function renderContactRows() {
     btn.addEventListener('click', () => {
       site.contactLinks.splice(parseInt(btn.dataset.del, 10), 1);
       renderContactRows();
+    });
+  });
+  wrap.querySelectorAll('[data-up]').forEach(btn => {
+    btn.addEventListener('click', () => { const i = parseInt(btn.dataset.up, 10); moveContact(i, i - 1); });
+  });
+  wrap.querySelectorAll('[data-down]').forEach(btn => {
+    btn.addEventListener('click', () => { const i = parseInt(btn.dataset.down, 10); moveContact(i, i + 1); });
+  });
+
+  // Arrastrar y soltar: solo se arrastra desde el "⠿", así los campos de texto se siguen pudiendo seleccionar.
+  let dragFrom = null;
+  wrap.querySelectorAll('.contact-row').forEach(row => {
+    const handle = row.querySelector('.drag-handle');
+    handle.addEventListener('mousedown', () => { row.draggable = true; });
+    handle.addEventListener('touchstart', () => { row.draggable = true; }, { passive: true });
+    row.addEventListener('dragstart', (e) => {
+      dragFrom = parseInt(row.dataset.row, 10);
+      row.classList.add('dragging');
+      row.style.opacity = '0.5';
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (err) {} }
+    });
+    row.addEventListener('dragend', () => {
+      row.draggable = false;
+      row.style.opacity = '';
+      wrap.querySelectorAll('.contact-row').forEach(r => { r.style.outline = ''; });
+    });
+    row.addEventListener('dragover', (e) => {
+      if (dragFrom === null) return;
+      e.preventDefault();
+      wrap.querySelectorAll('.contact-row').forEach(r => { r.style.outline = ''; });
+      row.style.outline = '2px dashed var(--purple)';
+    });
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const to = parseInt(row.dataset.row, 10);
+      const from = dragFrom;
+      dragFrom = null;
+      if (from !== null && !Number.isNaN(to)) moveContact(from, to);
     });
   });
 }
