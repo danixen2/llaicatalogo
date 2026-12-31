@@ -8,8 +8,15 @@ const PAGE_SIZE = 30; // packs por página
 
 async function init() {
   state.lang = getLang();
-  const tagFromUrl = new URLSearchParams(location.search).get('tag');
+  const urlParams = new URLSearchParams(location.search);
+  const tagFromUrl = urlParams.get('tag');
   if (tagFromUrl) state.activeTag = tagFromUrl;
+  // Viene de buscar desde otra página (Enter en la barra de búsqueda).
+  const queryFromUrl = (urlParams.get('q') || '').trim();
+  if (queryFromUrl) {
+    state.query = queryFromUrl.toLowerCase();
+    document.getElementById('search').value = queryFromUrl;
+  }
 
   const [siteRes, prodRes] = await Promise.all([
     fetch('site.json?t=' + Date.now()),
@@ -20,6 +27,7 @@ async function init() {
 
   renderLangSwitcher('lang-switch', state.lang, (newLang) => {
     state.lang = newLang;
+    if (window.updateSiteChrome) updateSiteChrome(newLang);
     renderAll();
   });
 
@@ -67,13 +75,6 @@ function renderAll() {
 
 function applyStaticText() {
   const L = state.lang;
-  document.getElementById('nav-home').textContent = '🏠 ' + t('nav_home', L);
-  document.getElementById('nav-packs').textContent = '🎁 ' + t('nav_packs', L);
-  document.getElementById('nav-samples').textContent = '🌟 ' + t('nav_samples', L);
-  document.getElementById('nav-categories').textContent = '🎤 ' + t('nav_categories', L);
-  document.getElementById('nav-contact').textContent = '✉️ ' + t('nav_contact', L);
-  document.getElementById('nav-cart-label').textContent = '🛒 ' + t('nav_cart', L);
-  document.getElementById('search').placeholder = t('search_placeholder', L);
   document.getElementById('categorias-title').textContent = '🎤 ' + t('categorias_title', L);
   document.getElementById('tags-title').textContent = '🏷️ ' + t('tags_title', L);
   document.getElementById('ver-todos-tags').textContent = t('ver_todos_tags', L);
@@ -134,13 +135,10 @@ function applySiteSettings() {
 
   if (s.freeSamplesLink) {
     document.getElementById('samples-btn').href = s.freeSamplesLink;
-    document.getElementById('nav-samples').href = s.freeSamplesLink;
     // Las muestras viven en un sitio externo: se abren en otra pestaña para no sacar al visitante del catálogo.
-    ['samples-btn', 'nav-samples'].forEach(id => {
-      const a = document.getElementById(id);
-      a.target = '_blank';
-      a.rel = 'noopener';
-    });
+    const samplesBtn = document.getElementById('samples-btn');
+    samplesBtn.target = '_blank';
+    samplesBtn.rel = 'noopener';
   }
 
   const pedidosBtn = document.getElementById('pedidos-btn');
@@ -150,8 +148,6 @@ function applySiteSettings() {
 
   const langParam = '?lang=' + L;
   document.getElementById('contact-btn').href = 'contacto.html' + langParam;
-  document.getElementById('nav-contact').href = 'contacto.html' + langParam;
-  document.getElementById('nav-cart').href = 'carrito.html' + langParam;
 }
 
 function renderCategories() {
