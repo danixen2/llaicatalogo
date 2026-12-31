@@ -60,10 +60,12 @@ async function init() {
   `;
 
   document.getElementById('add-cart-detail').addEventListener('click', (e) => {
-    addToCart(product.id, 'base');
+    const btn = e.currentTarget;
+    const added = addToCart(product.id, 'base');
     updateCartBadge();
-    e.target.textContent = '✓ ' + t('added_to_cart', lang);
-    setTimeout(() => { e.target.textContent = '🛒 ' + t('add_to_cart', lang); }, 1400);
+    clearTimeout(btn._resetTimer);
+    btn.textContent = added ? '✓ ' + t('added_to_cart', lang) : 'ℹ️ ' + t('already_in_cart', lang);
+    btn._resetTimer = setTimeout(() => { btn.textContent = '🛒 ' + t('add_to_cart', lang); }, added ? 1400 : 2200);
   });
 
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3);
