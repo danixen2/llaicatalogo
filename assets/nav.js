@@ -58,10 +58,42 @@
       </nav>`;
   }
 
-  function setLink(id, href, text) {
+  // Dominio "base" de un link (para comparar tienda/patreon/pixiv/discord con la lista de Contacto).
+  const HOST_ALIAS = { 'discord.gg': 'discord.com', 'discordapp.com': 'discord.com' };
+  function baseHost(url) {
+    try {
+      const h = new URL(url, 'https://x.invalid/').hostname.toLowerCase().replace(/^www\./, '');
+      if (!h || h === 'x.invalid') return '';
+      const base = h.split('.').slice(-2).join('.');
+      return HOST_ALIAS[base] || base;
+    } catch (e) { return ''; }
+  }
+
+  // Busca en "Contacto" un enlace al mismo sitio que tenga imagen, y devuelve esa imagen.
+  function iconFor(href) {
+    const host = baseHost(href);
+    if (!host) return '';
+    const hit = ((S.site && S.site.contactLinks) || []).find(c => c && c.icon && baseHost(c.link) === host);
+    return hit ? hit.icon : '';
+  }
+
+  function setLink(id, href, emoji, label) {
     const a = document.getElementById(id);
     if (!a) return;
-    a.textContent = text;
+    a.textContent = '';
+    const icon = iconFor(href);
+    const fallback = () => { const s = document.createElement('span'); s.textContent = emoji; return s; };
+    if (icon) {
+      const img = document.createElement('img');
+      img.className = 'nav-ico';
+      img.alt = '';
+      img.src = icon;
+      img.addEventListener('error', () => { img.replaceWith(fallback()); });
+      a.appendChild(img);
+    } else {
+      a.appendChild(fallback());
+    }
+    a.appendChild(document.createTextNode(' ' + label));
     if (href) { a.href = href; a.classList.remove('hidden'); }
     else a.classList.add('hidden');
   }
@@ -76,10 +108,10 @@
     if (!home) return;
     home.textContent = '🏠 ' + t('nav_home', L);
     home.href = 'index.html' + q;
-    setLink('nav-store', site.storeLink, '🛍️ ' + t('nav_store', L));
-    setLink('nav-patreon', site.patreonLink, '🎗️ ' + t('nav_patreon', L));
-    setLink('nav-samples', site.freeSamplesLink, '🌟 ' + t('nav_samples', L));
-    setLink('nav-discord', site.discordLink || site.receiptDiscordLink, '💬 ' + t('nav_discord', L));
+    setLink('nav-store', site.storeLink, '🛍️', t('nav_store', L));
+    setLink('nav-patreon', site.patreonLink, '🎗️', t('nav_patreon', L));
+    setLink('nav-samples', site.freeSamplesLink, '🌟', t('nav_samples', L));
+    setLink('nav-discord', site.discordLink || site.receiptDiscordLink, '💬', t('nav_discord', L));
     const contact = document.getElementById('nav-contact');
     contact.textContent = '✉️ ' + t('nav_contact', L);
     contact.href = 'contacto.html' + q;
