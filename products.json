@@ -1438,5 +1438,22 @@
     "publishedAt": "2025-12-23",
     "price": 500,
     "hasBoost": true
+  },
+  {
+    "id": "pack-1798825367580",
+    "name": "Osawa Rurino (Love Story) 692 Imagenes",
+    "category": "Hasus",
+    "image": "https://iili.io/nDRvEt4b.webp",
+    "description": "",
+    "tags": [],
+    "purchaseLink": "https://liveposting.booth.pm/items/8639783",
+    "sampleLink": "https://www.pixiv.net/en/artworks/138208881",
+    "name_en": "",
+    "description_en": "",
+    "name_ja": "",
+    "description_ja": "",
+    "publishedAt": "2025-08-31",
+    "price": 750,
+    "hasBoost": true
   }
 ]
